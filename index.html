@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Putar dan Teka</title>
+<meta name="claude:search" content="Permainan teka perkataan Bahasa Melayu untuk 1 hingga 3 pemain pada satu skrin. Putar roda, teka huruf konsonan, beli vokal dan selesaikan peribahasa, makanan atau tempat. Papan jubin turquoise, roda berwarna dan corak songket pada latar merah. A Malay word puzzle game like Wheel of Fortune or hangman.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:dark;--red:#8f1239;--deep:#5c0a26;--gold:#f7c548;--teal:#12a5a0;--paper:#fff8e7;--ink:#3a0618}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--paper);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tile,.wheel text,.key,.big{font-family:"Lilita One",Figtree,system-ui,sans-serif;font-weight:400}
+.songket{height:30px;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Cpath d='M0 30 20 2 40 30z' fill='%235c0a26'/%3E%3Cpath d='M9 30 20 14 31 30z' fill='%23f7c548'/%3E%3Cpath d='M15 30 20 22 25 30z' fill='%2312a5a0'/%3E%3Ccircle cx='0' cy='7' r='4' fill='%238f1239'/%3E%3Ccircle cx='40' cy='7' r='4' fill='%238f1239'/%3E%3C/svg%3E")}
+.songket.flip{transform:scaleY(-1)}
+main{max-width:1000px;margin:auto;padding:14px 16px 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:12px}
+h1{margin:0 auto 0 0;font-size:clamp(32px,5vw,42px);line-height:1.05;color:var(--gold)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{cursor:default}
+.link{background:none;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.frame{background:var(--gold);padding:clamp(6px,1.2vw,12px);border-radius:20px;box-shadow:inset 0 3px 0 #ffe6a0,0 8px 0 var(--deep)}
+.board{background:var(--deep);border-radius:12px;padding:clamp(6px,1.2vw,12px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(2px,.5vw,5px)}
+.tile{height:clamp(36px,7vw,58px);border-radius:5px;display:grid;place-items:center;font-size:clamp(20px,4.6vw,40px);line-height:1;background:var(--teal);opacity:.22}
+.tile.on{background:var(--paper);color:var(--ink);opacity:1;box-shadow:inset 0 -4px 0 #e3d3ac}
+.tile.new{animation:flip .5s}
+@keyframes flip{from{transform:rotateX(90deg);background:var(--gold)}}
+.cat{text-align:center;color:var(--ink);font-size:18px;font-weight:700;padding-top:6px}
+.players{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:22px 0 14px}
+.p{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 10px;border-radius:14px;background:var(--deep)}
+.p.now{background:var(--paper);color:var(--ink)}
+.p svg{width:46px;height:46px;flex:none}
+.p div{flex:1 1 74px}
+.p b,.p span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .big{font-size:22px;line-height:1.1}
+.p small{font-size:13px;display:block}
+.play{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:center}
+.wheel{position:relative}
+.wheel>svg{display:block;width:100%}
+#disc{transform-origin:0 0;transition:transform var(--t,0s) cubic-bezier(.12,.7,.12,1)}
+#msg{font-size:18px;font-weight:700;min-height:3em;margin:0 0 8px;display:flex;align-items:center}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.acts button{flex:1 1 auto;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--deep)}
+.acts .main,dialog .main{background:var(--gold);color:var(--ink)}
+.acts button:disabled{opacity:.4}
+[hidden]{display:none!important}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.key{padding:0;font-size:22px;background:var(--deep);color:var(--paper);opacity:.75}
+.key.v{color:var(--gold)}
+.key:enabled{opacity:1;background:var(--teal);color:#062b2a}
+.key.used{opacity:.25}
+dialog{color-scheme:light;width:min(460px,calc(100% - 32px));border:6px solid var(--gold);border-radius:20px;background:var(--paper);color:var(--ink);padding:20px}
+dialog::backdrop{background:#2b0412cc}
+dialog h2{margin:0 0 10px;font-size:32px;line-height:1.05}
+dialog input[type=text]{width:100%;min-height:48px;font-size:18px;padding:8px 12px;border:2px solid var(--red);border-radius:10px;background:#fff;color:var(--ink);margin:4px 0 10px}
+dialog :focus-visible{outline-color:var(--teal)}
+fieldset{border:0;padding:0;margin:0 0 12px;display:flex;gap:8px}
+legend{padding:0 0 4px}
+fieldset label{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--red);border-radius:10px;font-weight:700}
+fieldset label:has(:checked){background:var(--red);color:var(--paper)}
+.row{display:flex;gap:8px}.row button{flex:1}.row [type=button]{background:#ecd9b0}
+dialog ul{padding-left:20px;margin:0 0 16px}dialog li{margin-bottom:6px}
+@media(max-width:600px){
+.play{grid-template-columns:minmax(0,1fr);gap:10px}
+.wheel{overflow:hidden;aspect-ratio:2/1;width:74%;margin:auto}
+.songket{height:16px;background-size:auto 16px}main{padding:8px 16px 16px}header{gap:0 10px;margin-bottom:4px}h1{flex:1 0 100%;font-size:30px}#round{margin-right:auto}header>:not(h1){font-size:14px}.link{padding:4px}
+.tile{height:30px}.cat{font-size:16px;padding-top:3px}
+.acts{flex-wrap:nowrap;margin-bottom:10px}.acts button{padding:4px 6px;font-size:14px}
+.p{padding:6px 8px}.p svg{width:34px;height:34px}
+.players{margin:16px 0 8px}#msg{min-height:0;font-size:16px;line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){.tile.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="songket"></div>
+<main>
+<header><h1>Putar dan Teka</h1><span id="round"></span><button class="link" id="help">Cara main</button><button class="link" id="new">Permainan baharu</button></header>
+<div class="frame"><div class="board" id="board" role="img"></div><div class="cat" id="cat"></div></div>
+<div class="players" id="players"></div>
+<div class="play">
+<div class="wheel"><svg viewBox="-210 -218 420 428" role="img" aria-label="Roda hadiah">
+<circle r="206" fill="#5c0a26"/><circle r="202" fill="#f7c548"/>
+<g id="disc"></g>
+<path d="M-17-217H17L0-176z" fill="#fff8e7" stroke="#5c0a26" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<div>
+<p id="msg" aria-live="polite"></p>
+<div class="acts"><button class="main" id="spin">Putar roda</button><button id="vowel">Beli vokal RM250</button><button id="solve">Selesaikan</button><button class="main" id="next">Pusingan seterusnya</button></div>
+<div class="keys" id="keys"></div>
+</div>
+</div>
+</main>
+<div class="songket flip"></div>
+
+<dialog id="dSolve" aria-labelledby="hS"><form id="fSolve"><h2 id="hS">Apa jawapannya?</h2>
+<label for="ans">Taip ayat penuh. Jarak dan tanda sempang tidak dikira.</label><input type="text" id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<div class="row"><button type="button" data-close>Batal</button><button class="main">Hantar jawapan</button></div></form></dialog>
+
+<dialog id="dNew" aria-labelledby="hN"><form id="fNew"><h2 id="hN">Permainan baharu</h2>
+<fieldset><legend>Berapa pemain?</legend><label><input type="radio" name="n" value="1" id="n1">1</label><label><input type="radio" name="n" value="2" id="n2" checked>2</label><label><input type="radio" name="n" value="3" id="n3">3</label></fieldset>
+<div id="names"></div>
+<div class="row"><button type="button" data-close>Batal</button><button class="main">Mula main</button></div></form></dialog>
+
+<dialog id="dHelp" aria-labelledby="hH"><h2 id="hH">Cara main</h2><ul>
+<li>Putar roda, kemudian pilih satu konsonan. Setiap huruf yang ada memberi nilai pada roda.</li>
+<li>Vokal A, E, I, O, U dibeli dengan RM250, tidak kira berapa kali ia muncul.</li>
+<li>Huruf tiada atau jawapan salah: giliran bertukar.</li>
+<li>MUFLIS menghapuskan wang pusingan ini. HILANG GILIRAN menukar giliran.</li>
+<li>Hanya pemenang pusingan menyimpan wangnya, sekurang-kurangnya RM500.</li>
+<li>Main seorang: anda ada 5 nyawa setiap pusingan.</li>
+<li>Selepas 3 pusingan, simpanan terbanyak menang.</li></ul>
+<div class="row"><button class="main" data-close>Faham</button></div></dialog>
+
+<script id="logic">
+const PUZZLES={
+'Peribahasa':['BAGAI AUR DENGAN TEBING','SEPERTI KATAK DI BAWAH TEMPURUNG','BERAT SAMA DIPIKUL RINGAN SAMA DIJINJING','AIR DICINCANG TIDAK AKAN PUTUS','ADA UDANG DI SEBALIK BATU','BIAR LAMBAT ASALKAN SELAMAT','DI MANA ADA KEMAHUAN DI SITU ADA JALAN','HARIMAU MATI MENINGGALKAN BELANG','KACANG LUPAKAN KULIT','SAMBIL MENYELAM MINUM AIR','MASUK KANDANG KERBAU MENGUAK','BULAT AIR KERANA PEMBETUNG','MELENTUR BULUH BIARLAH DARI REBUNGNYA','HABIS MADU SEPAH DIBUANG','BAGAI ISI DENGAN KUKU'],
+'Makanan dan minuman':['NASI LEMAK SAMBAL SOTONG','ROTI CANAI KUAH DAL','LAKSA PULAU PINANG','TEH TARIK KURANG MANIS','SATAY KAJANG KUAH KACANG','CENDOL PULUT','RENDANG DAGING','KUIH SERI MUKA','NASI KERABU AYAM GORENG','ONDEH-ONDEH','MI GORENG MAMAK','AIR BANDUNG SEJUK'],
+'Tempat di Malaysia':['GUNUNG KINABALU','MENARA BERKEMBAR PETRONAS','TASIK KENYIR','BANDAR HILIR MELAKA','PULAU LANGKAWI','TANAH TINGGI CAMERON','TAMAN NEGARA','PASAR BESAR SITI KHADIJAH','JAMBATAN PULAU PINANG','DATARAN MERDEKA'],
+'Seni dan permainan':['WAYANG KULIT KELANTAN','SEPAK TAKRAW','WAU BULAN','DIKIR BARAT','GASING PANGKAH','CONGKAK KAYU','SENI SILAT','KAIN BATIK','BATU SEREMBAN'],
+'Kehidupan harian':['BALIK KAMPUNG HARI RAYA','MENJEMUR KAIN DI AMPAIAN','HUJAN LEBAT WAKTU PETANG','MENONTON BOLA DI KEDAI MAMAK','MEMBELI JUADAH BERBUKA PUASA','MENUNGGU BAS DI PERHENTIAN'],
+'Pekerjaan':['PEMANDU TEKSI','JURURAWAT HOSPITAL','GURU BAHASA MELAYU','NELAYAN PANTAI TIMUR','JURUTERBANG','TUKANG JAHIT']};
+const ALL=Object.entries(PUZZLES).flatMap(([c,a])=>a.map(t=>({c,t})));
+const WHEEL=[500,300,800,'MUFLIS',400,600,350,1000,300,'HILANG GILIRAN',700,450,2000,'MUFLIS',550,900];
+const COLS=12,ROWS=4,ROUNDS=3,LIVES=5,VCOST=250,MINWIN=500;
+const isV=l=>'AEIOU'.includes(l),letters=t=>t.toUpperCase().replace(/[^A-Z]/g,'');
+const rm=n=>'RM'+n.toLocaleString('en-MY');
+let S;
+function layout(t){
+  const out=[];
+  for(const w of t.split(' ')){const l=out.length-1;
+    if(l>=0&&(out[l]+' '+w).length<=COLS)out[l]+=' '+w;else out.push(w)}
+  return out;
+}
+const me=()=>S.pl[S.turn];
+const left=v=>[...letters(S.pz.t)].some(l=>isV(l)===v&&!S.shown.includes(l));
+const canBuy=()=>left(true)&&me().cash>=VCOST;
+function newGame(names,used=[]){S={pl:names.map(n=>({n,total:0,cash:0})),round:-1,used};newRound()}
+function newRound(){
+  let pool=ALL.filter(p=>!S.used.includes(p.t));
+  if(!pool.length){S.used=[];pool=ALL}
+  S.pz=pool[Math.random()*pool.length|0];S.used.push(S.pz.t);
+  S.round++;S.turn=S.round%S.pl.length;S.shown=[];S.last='';S.lives=LIVES;S.phase='turn';
+  S.pl.forEach(p=>p.cash=0);S.msg=`${me().n}, putar roda untuk bermula.`;
+}
+function pass(why){
+  S.phase='turn';
+  if(S.pl.length>1){S.turn=(S.turn+1)%S.pl.length;S.msg=`${why} Giliran ${me().n}.`}
+  else if(--S.lives)S.msg=`${why} Tinggal ${S.lives} nyawa.`;
+  else finish(`${why} Nyawa habis, jawapan didedahkan.`);
+}
+function finish(m){S.phase=S.round+1<ROUNDS?'end':'over';S.msg=m;
+  if(S.phase=='over'){const top=Math.max(...S.pl.map(p=>p.total)),w=S.pl.filter(p=>p.total==top);
+    S.msg+=S.pl.length==1?` Jumlah akhir anda ${rm(top)}.`:w.length>1?` Seri antara ${w.map(p=>p.n).join(' dan ')} dengan ${rm(top)}!`:` ${w[0].n} juara dengan ${rm(top)}!`}}
+function win(){const prize=Math.max(me().cash,MINWIN);me().total+=prize;me().cash=0;finish(`Betul! ${me().n} menyimpan ${rm(prize)}.`)}
+function land(v){
+  if(v=='MUFLIS'){me().cash=0;pass('Muflis! Wang pusingan ini hilang.')}
+  else if(typeof v=='string')pass('Hilang giliran!');
+  else{S.val=v;S.phase='cons';S.msg=`${rm(v)} setiap huruf. Pilih satu konsonan.`}
+}
+function guess(l){
+  if(S.shown.includes(l)||S.phase!=(isV(l)?'vowel':'cons'))return;
+  S.shown.push(l);S.last=l;
+  const k=letters(S.pz.t).split(l).length-1;
+  if(isV(l))me().cash-=VCOST;else me().cash+=k*S.val;
+  if(!k)return pass(`Tiada huruf ${l}.`);
+  if(!left(true)&&!left(false))return win();
+  S.phase='turn';S.msg=`Ada ${k} huruf ${l}${isV(l)?'':', dapat '+rm(k*S.val)}. ${left(false)?'Putar lagi atau selesaikan.':'Konsonan sudah habis.'}`;
+}
+function solve(t){letters(t)==letters(S.pz.t)?win():pass('Jawapan salah.')}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='putar-teka-1';
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="#1d0a10"/><circle cx="${x+1.3}" cy="${y-1.4}" r="1.3" fill="#fff"/>`;
+const FACES=[
+`<circle cx="12" cy="14" r="9" fill="#e87b1c"/><circle cx="48" cy="14" r="9" fill="#e87b1c"/><circle cx="30" cy="32" r="25" fill="#f59a2c"/><path d="M30 7v11M21 9l3 9M39 9l-3 9M6 30h9M7 38l8-2M54 30h-9M53 38l-8-2" stroke="#3a0618" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="43" rx="13" ry="9" fill="#fff8e7"/><path d="M25 37h10l-5 6z" fill="#3a0618"/><path d="M30 43q-4 6-8 2M30 43q4 6 8 2" fill="none" stroke="#3a0618" stroke-width="2"/>${eye(20,28)}${eye(40,28)}`,
+`<ellipse cx="13" cy="15" rx="8" ry="10" fill="#30303a"/><ellipse cx="47" cy="15" rx="8" ry="10" fill="#30303a"/><ellipse cx="13" cy="14" rx="4" ry="5" fill="#fff"/><ellipse cx="47" cy="14" rx="4" ry="5" fill="#fff"/><circle cx="30" cy="30" r="23" fill="#4a4a57"/><path d="M20 32q10-9 20 0l-3 21q-7 7-14 0z" fill="#73738a"/><circle cx="27" cy="52" r="2" fill="#1d0a10"/><circle cx="33" cy="52" r="2" fill="#1d0a10"/><circle cx="19" cy="27" r="6" fill="#fff"/><circle cx="41" cy="27" r="6" fill="#fff"/>${eye(19,27)}${eye(41,27)}`,
+`<circle cx="25" cy="33" r="22" fill="#26262f"/><path d="M12 48q13 12 26 0l-3 9H15z" fill="#fff"/><path d="M33 27q22-3 25 18-13-7-26-5z" fill="#fff1c4"/><path d="M27 20q5-17 27-14-4 5-5 14-8 5-19 8z" fill="#e8402a"/><path d="M31 19q6-9 17-9" fill="none" stroke="#f7c548" stroke-width="4"/><circle cx="24" cy="28" r="7" fill="#fff"/>${eye(25,28)}`];
+const NAMES=['Harimau','Tapir','Enggang'],FILL=['#12a5a0','#e8402a','#fff8e7','#d63b7a'];
+const N=WHEEL.length,STEP=360/N,pt=a=>[195*Math.sin(a*Math.PI/180),-195*Math.cos(a*Math.PI/180)].map(n=>n.toFixed(2));
+$('disc').innerHTML=WHEEL.map((v,i)=>{
+  const a=i*STEP,f=v=='MUFLIS'?'#1d0a10':typeof v=='string'?'#8f1239':FILL[i%4],light=f=='#fff8e7'||f=='#12a5a0';
+  return `<path d="M0 0L${pt(a-STEP/2)}A195 195 0 0 1 ${pt(a+STEP/2)}z" fill="${f}" stroke="#f7c548" stroke-width="2"/><text transform="rotate(${a-90})translate(186)" text-anchor="end" dy=".35em" fill="${light?'#3a0618':'#fff8e7'}" font-size="${v.length>6?16:26}">${v}</text>`}).join('')
+ +'<circle r="50" fill="#5c0a26" stroke="#f7c548" stroke-width="5"/>'+[...Array(8)].map((_,i)=>`<ellipse rx="8" ry="16" cy="-24" transform="rotate(${i*45})" fill="${i%2?'#d63b7a':'#f7c548'}"/>`).join('')+'<circle r="10" fill="#fff8e7"/>';
+$('keys').innerHTML=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<button class="key${isV(l)?' v':''}" data-l="${l}">${l}</button>`).join('');
+let rot=0,spinning=false;
+
+function draw(){
+  const done=S.phase=='end'||S.phase=='over',busy=spinning||done;
+  const lines=layout(S.pz.t),top=(ROWS-lines.length)>>1,cells=[];
+  for(let r=0;r<ROWS;r++){const w=lines[r-top]||'',pad=(COLS-w.length)>>1;
+    for(let c=0;c<COLS;c++){const ch=w[c-pad]||' ',up=!/[A-Z]/.test(ch)||S.shown.includes(ch)||done;
+      cells.push(ch==' '?'<i class="tile"></i>':`<i class="tile on${ch==S.last&&!done?' new':''}" style="font-style:normal">${up?ch:''}</i>`)}}
+  $('board').innerHTML=cells.join('');
+  $('board').setAttribute('aria-label','Papan: '+S.pz.t.split(' ').map(w=>[...w].map(c=>!/[A-Z]/.test(c)||S.shown.includes(c)||done?c:'_').join(' ')).join(' / '));
+  $('cat').textContent=S.pz.c;
+  $('round').textContent=`Pusingan ${S.round+1}/${ROUNDS}`;
+  $('players').innerHTML=S.pl.map((p,i)=>`<div class="p${i==S.turn&&S.phase!='over'?' now':''}"><svg viewBox="0 0 60 60" aria-hidden="true">${FACES[i]}</svg><div><b>${esc(p.n)}</b><span class="big">${rm(p.cash)}</span><small>Simpanan ${rm(p.total)}${S.pl.length==1?`. Nyawa ${S.lives}`:''}</small></div></div>`).join('');
+  $('msg').textContent=spinning?'Roda berputar…':S.msg;
+  $('spin').disabled=busy||S.phase!='turn'||!left(false);
+  $('vowel').disabled=busy||S.phase=='cons'||!canBuy();
+  $('vowel').textContent=S.phase=='vowel'?'Batal beli vokal':'Beli vokal RM250';
+  $('solve').disabled=busy||S.phase!='turn';
+  for(const i of['spin','vowel','solve'])$(i).hidden=done;
+  $('keys').hidden=done;$('next').hidden=!done;
+  $('next').textContent=S.phase=='over'?'Main lagi':'Pusingan seterusnya';
+  for(const b of $('keys').children){const l=b.dataset.l,used=S.shown.includes(l);
+    b.disabled=busy||used||S.phase!=(isV(l)?'vowel':'cons');b.classList.toggle('used',used)}
+  S.last='';
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+}
+function spin(){
+  if($('spin').disabled)return;
+  const i=Math.random()*N|0,ms=matchMedia('(prefers-reduced-motion:reduce)').matches?0:3800;
+  rot=(Math.ceil(rot/360)+5)*360-i*STEP+(Math.random()-.5)*STEP*.7;
+  $('disc').style.setProperty('--t',ms+'ms');$('disc').style.transform=`rotate(${rot}deg)`;
+  spinning=true;draw();
+  setTimeout(()=>{spinning=false;land(WHEEL[i]);draw()},ms+100);
+}
+function names(){const n=+document.querySelector('[name=n]:checked').value;
+  for(let i=0;i<3;i++)$('p'+i).parentElement.hidden=i>=n}
+function openNew(){if(!spinning){names();$('dNew').showModal()}}
+$('names').innerHTML=NAMES.map((n,i)=>`<label>Nama pemain ${i+1}<input type="text" id="p${i}" maxlength="14" value="${n}"></label>`).join('');
+$('spin').onclick=spin;
+$('vowel').onclick=()=>{const buy=S.phase!='vowel';S.phase=buy?'vowel':'turn';S.msg=buy?'Pilih satu vokal: A, E, I, O atau U.':`Giliran ${me().n}.`;draw()};
+$('solve').onclick=()=>{$('ans').value='';$('dSolve').showModal();$('ans').focus()};
+$('next').onclick=()=>{if(S.phase=='over')return openNew();newRound();draw()};
+$('new').onclick=openNew;
+$('help').onclick=()=>$('dHelp').showModal();
+$('keys').onclick=e=>{const l=e.target.dataset.l;if(l){guess(l);draw()}};
+$('fNew').onchange=names;
+$('fNew').onsubmit=e=>{e.preventDefault();const n=+document.querySelector('[name=n]:checked').value;
+  newGame(NAMES.slice(0,n).map((d,i)=>$('p'+i).value.trim()||d),S.used);$('dNew').close();draw()};
+$('fSolve').onsubmit=e=>{e.preventDefault();if(!letters($('ans').value))return;$('dSolve').close();solve($('ans').value);draw()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||spinning||document.querySelector('dialog[open]'))return;
+  if(/^[a-z]$/i.test(e.key)){guess(e.key.toUpperCase());draw()}});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(S?.pl)S.pl.forEach((p,i)=>$('p'+i).value=p.n),$('n'+S.pl.length).checked=true;else newGame(NAMES.slice(0,2));
+draw();
+}
+</script>
+</body>
+</html>
